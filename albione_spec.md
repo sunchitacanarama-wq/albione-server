@@ -73,7 +73,7 @@
 
 * **Plance HTML locali su URANO**:
   * Cockpit dedicato autonomo: `ANTIGRAVITY\ALBIONE\albione_cockpit.html`
-  * Cockpit centrale integrato (tab `🍎 ALBIONE`): `ANTIGRAVITY\FAMILY_SERVER\family_server_cockpit.html`
+  * Cockpit centrale integrato (tab `ALBIONE`): `ANTIGRAVITY\FAMILY_SERVER\family_server_cockpit.html`
 
 ---
 
@@ -188,8 +188,11 @@ docker exec -u www-data albione-nextcloud-app php occ user:list
 docker exec -u www-data albione-nextcloud-app php occ user:resetpassword <utente>
 
 # Verifica archivi BorgBackup & ripristino file di emergenza
-sudo bash -c "export BORG_PASSPHRASE=\$(cat /etc/albione_borg_passphrase); borg list /mnt/storage/backups/borg-repo"
-cd /tmp && sudo bash -c "export BORG_PASSPHRASE=\$(cat /etc/albione_borg_passphrase); borg extract /mnt/storage/backups/borg-repo::<ARCHIVIO> mnt/home/users/laura/<PERCORSO>"
+sudo bash -c "export BORG_PASSPHRASE=\$(cat /etc/albione_borg_passphrase); \
+  borg list /mnt/storage/backups/borg-repo"
+cd /tmp && sudo bash -c "export BORG_PASSPHRASE=\$(cat /etc/albione_borg_passphrase); \
+  borg extract /mnt/storage/backups/borg-repo::<ARCHIVIO> \
+  mnt/home/users/laura/<PERCORSO>"
 
 # Verifica Samba & UFW
 sudo testparm -s && sudo systemctl status smbd nmbd
