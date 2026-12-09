@@ -1,52 +1,37 @@
 # Specifiche Servizi Docker & Web Console (services_docker.md)
 
-Questo documento elenca le caratteristiche tecniche, le allocazioni di risorse, le porte di ascolto e i volumi dei servizi web attivi su **ALBIONE**.
+*Ultimo aggiornamento: 09 Dicembre 2026*
+
+Questo documento elenca le caratteristiche tecniche, l'architettura SSD/HDD (spindown-safe), le porte di ascolto e i limiti di risorse di tutti gli **11 container Docker** e della console nativa attivi su **ALBIONE**.
 
 ---
 
-## 1. Allocazione Risorse (Budget 8 GB RAM)
+## 1. Allocazione Risorse Reale (Budget 8 GB RAM — Rilevata Live)
 
-Il Mac mini dispone di **7.7 GB** di memoria RAM fisica utilizzabile. Per garantire che il server rimanga ultra-reattivo e che il kernel abbia a disposizione oltre **7.0 GB di memoria cache** per i trasferimenti di rete Samba a velocità Gigabit, ogni servizio è vincolato a limiti precisi:
-
-```
-+-------------------------------------------------------------+
-|                     RAM TOTALE (7.7 GB)                     |
-+-------------------------------------------------------------+
-| OS Linux + Daemons (SSH, Samba, macfanctl): ~650 MB         |
-| Homepage Container:                         ~110 MB (cap 250)|
-| Filebrowser Container:                      ~ 12 MB (cap 350)|
-| Cockpit Web Console:                        ~ 15 MB          |
-| BorgBackup (durante l'esecuzione notturna): ~400 MB (nice 19)|
-|                                                             |
-| MEMORIA DISPONIBILE / FILE CACHE I/O:      > 6.5 GB         |
-+-------------------------------------------------------------+
-```
+Con tutti gli **11 container Docker attivi** più OS, Samba, SSH, Tailscale e `hd-idle`:
+* **RAM Totale Usata**: **~1.8 GiB / 7.7 GiB** (**5.8 GiB disponibili** per cache I/O e picchi OCR).
+* **Swap Usato**: **< 1 MB**.
+* **Principio Spindown HDD USB (`hd-idle` 15 min)**: Tutti i database (PostgreSQL, MariaDB, Redis, SQLite) e le configurazioni ad alta frequenza I/O risiedono su **SSD** (`/opt/albione-docker/`), mentre gli archivi freddi/media risiedono sull'**HDD USB** (`/mnt/storage/`).
 
 ---
 
-## 2. Dettaglio Servizi Web
+## 2. Stack Modulari (`/opt/albione-docker/`)
 
-### 1. Homepage Dashboard
-* **Container Name**: `albione-homepage`
-* **Immagine Docker**: `ghcr.io/gethomepage/homepage:latest`
-* **Porta Esterna**: `3000` (HTTP)
-* **Percorso Dati**: `/opt/albione-docker/homepage/config` (su SSD per consentire lo spindown HDD)
-* **Limiti Compose**: `memory: 250M`, `cpus: '0.8'`
-* **Stato Salute**: Configurato con healthcheck integrato, stato `healthy`.
+| Servizio | Container | Porta | Compose Path | Volumi SSD | Volumi HDD (`/mnt/storage`) | RAM Reale / Limite |
+| :--- | :--- | :---: | :--- | :--- | :--- | :---: |
+| **Filebrowser** ("ALBIONE Cloud") | `albione-filebrowser` | `8080` | `/opt/albione-docker/docker-compose.yml` | `filebrowser/{filebrowser.db,settings.json}` | `shared/` (+ `/mnt/home/users/*` SSD) | `11 MiB` / `350M` |
+| **Homepage** | `albione-homepage` | `3000` | `/opt/albione-docker/docker-compose.yml` | `homepage/config/` | — | `125 MiB` / `250M` |
+| **Portainer CE** | `albione-portainer` | `9443` (HTTPS) | `/opt/albione-docker/docker-compose.yml` | `portainer/` | — | `17 MiB` / `256M` |
+| **Uptime Kuma** | `albione-uptime-kuma` | `3001` | `/opt/albione-docker/docker-compose.yml` | `uptime-kuma/` | — | `104 MiB` / `300M` |
+| **Syncthing** | `albione-syncthing` | `8384`, `22000` | `/opt/albione-docker/docker-compose.yml` | `syncthing/config/` | `syncthing/` | `18 MiB` / `350M` |
+| **Paperless-ngx** | `albione-paperless-{web,db,redis}` | `8010` | `/opt/albione-docker/paperless/docker-compose.yml` | `paperless/{pgdata,redisdata}` | `paperless/{media,data,consume,export}` | `607 MiB` / `1.68G` |
+| **Nextcloud 34** | `albione-nextcloud-{app,db,redis}` | `8082` | `/opt/albione-docker/nextcloud/docker-compose.yml` | `nextcloud/{db,html}` | `nextcloud/data/` | `288 MiB` / `1.66G` |
+| **Linux Cockpit** *(nativo)* | `cockpit.socket` + PCP | `9090` (HTTPS) | Servizio systemd nativo | OS `/` | Telemetria dischi | `~15 MiB` |
 
-### 2. Filebrowser Web Manager
-* **Container Name**: `albione-filebrowser`
-* **Immagine Docker**: `filebrowser/filebrowser:latest`
-* **Porta Esterna**: `8080` (HTTP)
-* **Percorso Dati**: `/opt/albione-docker/filebrowser/` (su SSD per evitare risvegli dell'HDD USB)
-* **Volumi Montati**:
-  * `/mnt/home/users` -> `/srv/users` (accesso alle cartelle personali degli utenti)
-  * `/mnt/storage/shared` -> `/srv/shared` (accesso alla cartella comune di famiglia)
-* **Limiti Compose**: `memory: 350M`, `cpus: '1.0'`
-* **Stato Salute**: Attivo in stato `healthy`, consumo a riposo ~11 MB RAM.
+---
 
-### 3. Cockpit Web Console
-* **Modalità Esecuzione**: Nativo di sistema (pacchetto `cockpit` + `cockpit-pcp`)
-* **Porta Esterna**: `9090` (HTTPS)
-* **Accesso**: Socket systemd `cockpit.socket` on-demand
-* **Integrazioni Hardware**: Sensori termici `applesmc`, interfaccia ventola `fan1`, metriche dischi LVM e SMART.
+## 3. Profili & Note Operative
+* **Filebrowser (`:8080`)**: 5 profili (`vixco` admin scope `/`; `laura`, `vilius`, `jonas`, `sofia` con scope `/<user>` → `Personale/` + `Famiglia/`).
+* **Nextcloud (`:8082`)**: Admin `vixco` + 4 utenti famiglia (`laura`, `vilius`, `jonas`, `sofia`) nel gruppo `albione-family`, `default_phone_region=DK`, trusted domains configurati per Tailscale e LAN.
+* **Paperless-ngx (`:8010`)**: Admin `vixco`, OCR `ita+eng`, `PAPERLESS_TASK_WORKERS=1`, `PAPERLESS_CONSUMER_POLLING=0` (solo `inotify` per preservare lo spindown HDD).
+* **Portainer CE (`:9443`)** e **Uptime Kuma (`:3001`)**: Pronti al primo accesso browser per impostare l'account amministratore web.

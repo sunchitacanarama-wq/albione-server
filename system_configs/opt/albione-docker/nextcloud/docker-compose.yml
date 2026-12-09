@@ -1,0 +1,59 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: albione-nextcloud-db
+    restart: unless-stopped
+    command: --transaction-isolation=READ-COMMITTED --log-bin=binlog --binlog-format=ROW
+    volumes:
+      - /opt/albione-docker/nextcloud/db:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: <SECRET_REDACTED>
+      MYSQL_PASSWORD: <SECRET_REDACTED>
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MARIADB_AUTO_UPGRADE: 1
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.8'
+
+  redis:
+    image: redis:7-alpine
+    container_name: albione-nextcloud-redis
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.4'
+
+  app:
+    image: nextcloud:stable-apache
+    container_name: albione-nextcloud-app
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "8082:80"
+    volumes:
+      - /opt/albione-docker/nextcloud/html:/var/www/html
+      - /mnt/storage/nextcloud/data:/var/www/html/data
+    environment:
+      MYSQL_PASSWORD: <SECRET_REDACTED>
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_HOST: db
+      REDIS_HOST: redis
+      NEXTCLOUD_ADMIN_USER: vixco
+      NEXTCLOUD_ADMIN_PASSWORD: <SECRET_REDACTED>
+      NEXTCLOUD_DATA_DIR: /var/www/html/data
+      NEXTCLOUD_TRUSTED_DOMAINS: 100.113.80.34 192.168.1.202 192.168.1.252 albione albione.tail168c64.ts.net localhost
+      PHP_MEMORY_LIMIT: 512M
+      PHP_UPLOAD_LIMIT: 2G
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+          cpus: '1.5'

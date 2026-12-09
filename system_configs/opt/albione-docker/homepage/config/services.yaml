@@ -1,21 +1,50 @@
-- Storage & Files (Tailscale):
-    - Filebrowser (Remoto):
+- Cloud & Famiglia (Tailscale):
+    - Nextcloud:
+        icon: nextcloud.png
+        href: http://100.113.80.34:8082
+        description: Cloud completo, Foto, Calendari e App Mobile
+
+    - Filebrowser (ALBIONE Cloud):
         icon: filebrowser.png
         href: http://100.113.80.34:8080
-        description: Accesso File Web Famiglia (Tailscale)
+        description: Accesso Web rapido (Personale + Famiglia)
 
-    - Cockpit Console (Remoto):
+    - Paperless-ngx:
+        icon: paperless-ngx.png
+        href: http://100.113.80.34:8010
+        description: Archivio Documenti PDF & OCR (ita+eng)
+
+    - Syncthing:
+        icon: syncthing.png
+        href: http://100.113.80.34:8384
+        description: Sincronizzazione automatica PC e Smartphone
+
+- Amministrazione & Monitoraggio (Tailscale):
+    - Linux Cockpit:
         icon: cockpit.png
         href: https://100.113.80.34:9090
-        description: Telemetria Sistema, Dischi e Risorse (Tailscale)
+        description: Telemetria Hardware Apple SMC, Dischi & Terminale
 
-- Accesso Locale (LAN Wi-Fi):
+    - Portainer CE:
+        icon: portainer.png
+        href: https://100.113.80.34:9443
+        description: Gestione grafica Container e Stack Docker
+
+    - Uptime Kuma:
+        icon: uptime-kuma.png
+        href: http://100.113.80.34:3001
+        description: Monitoraggio Uptime e Notifiche Servizi
+
+- Accesso Rapido LAN (192.168.1.202):
+    - Nextcloud (LAN):
+        icon: nextcloud.png
+        href: http://192.168.1.202:8082
     - Filebrowser (LAN):
         icon: filebrowser.png
         href: http://192.168.1.202:8080
-        description: Accesso File Web in rete locale
-
-    - Cockpit Console (LAN):
-        icon: cockpit.png
-        href: https://192.168.1.202:9090
-        description: Console Amministrazione in rete locale
+    - Paperless-ngx (LAN):
+        icon: paperless-ngx.png
+        href: http://192.168.1.202:8010
+    - Portainer (LAN):
+        icon: portainer.png
+        href: https://192.168.1.202:9443

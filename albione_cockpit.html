@@ -383,6 +383,81 @@
                     <span>↗</span>
                 </div>
             </a>
+
+            <a class="panel service-card" id="link-nextcloud" href="http://100.113.80.34:8082" target="_blank" rel="noopener">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon">☁️</div>
+                        <span class="pill"><span class="dot" id="dot-nc"></span><span id="txt-nc">Porta 8082</span></span>
+                    </div>
+                    <div class="card-name" style="margin-top:0.65rem;">Nextcloud Famiglia</div>
+                    <p class="card-desc">Cloud completo con app iOS/Android, foto, calendari e contatti. MariaDB + Redis + app su SSD, dati utenti su HDD (386 GB).</p>
+                </div>
+                <div class="url-box">
+                    <span id="url-nc">http://100.113.80.34:8082</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <a class="panel service-card" id="link-paperless" href="http://100.113.80.34:8010" target="_blank" rel="noopener">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon">📄</div>
+                        <span class="pill"><span class="dot" id="dot-pl"></span><span id="txt-pl">Porta 8010</span></span>
+                    </div>
+                    <div class="card-name" style="margin-top:0.65rem;">Paperless-ngx (OCR)</div>
+                    <p class="card-desc">Archivio documentale PDF con OCR automatico <strong>ita+eng</strong>. PostgreSQL + Redis su SSD, archivio media/consume su HDD (spindown-safe).</p>
+                </div>
+                <div class="url-box">
+                    <span id="url-pl">http://100.113.80.34:8010</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <a class="panel service-card" id="link-syncthing" href="http://100.113.80.34:8384" target="_blank" rel="noopener">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon">🔄</div>
+                        <span class="pill"><span class="dot" id="dot-st"></span><span id="txt-st">Porta 8384</span></span>
+                    </div>
+                    <div class="card-name" style="margin-top:0.65rem;">Syncthing</div>
+                    <p class="card-desc">Sincronizzazione continua peer-to-peer tra PC/smartphone della famiglia e <code>/mnt/storage/syncthing</code>.</p>
+                </div>
+                <div class="url-box">
+                    <span id="url-st">http://100.113.80.34:8384</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <a class="panel service-card" id="link-portainer" href="https://100.113.80.34:9443" target="_blank" rel="noopener">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon">🐳</div>
+                        <span class="pill"><span class="dot" id="dot-pt"></span><span id="txt-pt">Porta 9443 HTTPS</span></span>
+                    </div>
+                    <div class="card-name" style="margin-top:0.65rem;">Portainer CE</div>
+                    <p class="card-desc">Gestione visuale di tutti gli 11 container, stack Docker Compose, log live, volumi e immagini.</p>
+                </div>
+                <div class="url-box">
+                    <span id="url-pt">https://100.113.80.34:9443</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <a class="panel service-card" id="link-kuma" href="http://100.113.80.34:3001" target="_blank" rel="noopener">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon">🟢</div>
+                        <span class="pill"><span class="dot" id="dot-uk"></span><span id="txt-uk">Porta 3001</span></span>
+                    </div>
+                    <div class="card-name" style="margin-top:0.65rem;">Uptime Kuma</div>
+                    <p class="card-desc">Monitoraggio continuo disponibilità e tempi di risposta di tutti i servizi web e porte di ALBIONE.</p>
+                </div>
+                <div class="url-box">
+                    <span id="url-uk">http://100.113.80.34:3001</span>
+                    <span>↗</span>
+                </div>
+            </a>
         </div>
 
         <div class="section-title"><span>Accesso File Sharing (Samba SMB3) &amp; Amministrazione SSH</span></div>
@@ -487,6 +562,11 @@
             const fbUrl = `http://${ip}:8080`;
             const cpUrl = `https://${ip}:9090`;
             const hpUrl = `http://${ip}:3000`;
+            const ncUrl = `http://${ip}:8082`;
+            const plUrl = `http://${ip}:8010`;
+            const stUrl = `http://${ip}:8384`;
+            const ptUrl = `https://${ip}:9443`;
+            const ukUrl = `http://${ip}:3001`;
 
             document.getElementById('link-filebrowser').href = fbUrl;
             document.getElementById('url-fb').textContent = fbUrl;
@@ -494,6 +574,16 @@
             document.getElementById('url-cp').textContent = cpUrl;
             document.getElementById('link-homepage').href = hpUrl;
             document.getElementById('url-hp').textContent = hpUrl;
+            document.getElementById('link-nextcloud').href = ncUrl;
+            document.getElementById('url-nc').textContent = ncUrl;
+            document.getElementById('link-paperless').href = plUrl;
+            document.getElementById('url-pl').textContent = plUrl;
+            document.getElementById('link-syncthing').href = stUrl;
+            document.getElementById('url-st').textContent = stUrl;
+            document.getElementById('link-portainer').href = ptUrl;
+            document.getElementById('url-pt').textContent = ptUrl;
+            document.getElementById('link-kuma').href = ukUrl;
+            document.getElementById('url-uk').textContent = ukUrl;
 
             document.getElementById('smb-win').textContent = `\\\\${ip}`;
             document.getElementById('smb-mac').textContent = `smb://${ip}`;
@@ -533,11 +623,15 @@
         function probeServices() {
             probeUrl(`http://${currentHost}:8080/login`, 'dot-fb', 'txt-fb', ':8080');
             probeUrl(`http://${currentHost}:3000`, 'dot-hp', 'txt-hp', ':3000');
-            // Cockpit usa certificato self-signed HTTPS: il browser potrebbe bloccare fetch finché non si accetta il cert
-            const cpDot = document.getElementById('dot-cp');
-            const cpTxt = document.getElementById('txt-cp');
-            cpDot.className = 'dot online';
-            cpTxt.textContent = ':9090 HTTPS';
+            probeUrl(`http://${currentHost}:8082/status.php`, 'dot-nc', 'txt-nc', ':8082');
+            probeUrl(`http://${currentHost}:8010/accounts/login/`, 'dot-pl', 'txt-pl', ':8010');
+            probeUrl(`http://${currentHost}:8384`, 'dot-st', 'txt-st', ':8384');
+            probeUrl(`http://${currentHost}:3001`, 'dot-uk', 'txt-uk', ':3001');
+            // Cockpit e Portainer usano certificato self-signed HTTPS
+            document.getElementById('dot-cp').className = 'dot online';
+            document.getElementById('txt-cp').textContent = ':9090 HTTPS';
+            document.getElementById('dot-pt').className = 'dot online';
+            document.getElementById('txt-pt').textContent = ':9443 HTTPS';
         }
 
         probeServices();

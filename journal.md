@@ -124,6 +124,16 @@ Questo diario traccia in modo puntuale le decisioni architetturali, lo stato dei
   - **Cockpit HTML Dedicato & Centrale**: Creata la plancia [albione_cockpit.html](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/ALBIONE/albione_cockpit.html) e integrata la vista `🍎 ALBIONE` in [family_server_cockpit.html](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/FAMILY_SERVER/family_server_cockpit.html) (con backup preventivo Regola 6 `family_server_cockpit-last.html` + `BACKUP/family_server_cockpit-20261206-162433.html`).
   - **BorgBackup Dry-Run (8.6)**: Verificati 9 archivi giornalieri consecutivi (`2026-11-28` → `2026-12-06`); estrazione di collaudo superata con SHA-256 `MATCH=YES`.
   - **Rete DHCP (Opzione A)**: Confermato DHCP su Netplan e aggiornato alias `albione-wifi` in `~/.ssh/config` a `192.168.1.202`.
+- [x] **Espansione Completa Stack Docker (11 Container Attivi — 09/12/2026)**:
+  - Aperte porte UFW LAN (`9443`, `3001`, `8384`, `22000`, `21027`, `8010`, `8082`).
+  - Deployati e collaudati 5 nuovi servizi (9 nuovi container) in struttura modulare spindown-safe su `/opt/albione-docker/`:
+    * **Portainer CE (`:9443`)** — 17 MiB RAM, HTTP 200.
+    * **Uptime Kuma (`:3001`)** — 104 MiB RAM, HTTP 200 (`healthy`).
+    * **Syncthing (`:8384` + `22000`)** — 18 MiB RAM, HTTP 200, dati su `/mnt/storage/syncthing`.
+    * **Paperless-ngx (`:8010`)** — 607 MiB totali (`web`+`postgres:16`+`redis:7`), OCR `ita+eng`, DB su SSD, archivio su `/mnt/storage/paperless`, `CONSUMER_POLLING=0`, HTTP 200 (`healthy`), admin `vixco`.
+    * **Nextcloud 34 (`:8082`)** — 288 MiB totali (`apache`+`mariadb:10.11`+`redis:7`), DB+app su SSD, `data/` su `/mnt/storage/nextcloud/data`, admin `vixco` + 4 utenti famiglia (`laura`, `vilius`, `jonas`, `sofia`) nel gruppo `albione-family`.
+  - RAM totale del server con tutti gli 11 container attivi: **1.8 GiB / 7.7 GiB** (**5.8 GiB disponibili**).
+  - Aggiornati Homepage (`:3000`), [albione_cockpit.html](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/ALBIONE/albione_cockpit.html), [family_server_cockpit.html](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/FAMILY_SERVER/family_server_cockpit.html) (con backup Regola 6), [services_docker.md](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/ALBIONE/services_docker.md) e pushato aggiornamento su GitHub `sunchitacanarama-wq/albione-server`.
 - [x] **Task 1.12 GitHub Repository & Distribuzione Chiavi SSH (09/12/2026 — PROGETTO 100% COMPLETATO)**:
   - Autenticazione SSH verificata su GitHub per l'account **`sunchitacanarama-wq`** (`sunchitacanarama@gmail.com`) tramite alias dedicato `github-albione` in `~/.ssh/config`.
   - Collaudato endpoint pubblico `https://github.com/sunchitacanarama-wq.keys` e comando `ssh-import-id gh:sunchitacanarama-wq` su ALBIONE; rimosso duplicato in `~/.ssh/authorized_keys`.
