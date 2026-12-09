@@ -1,0 +1,84 @@
+================================================================================
+SCHEDA TECNICA HARDWARE E DATASHEET SERVER - ALBIONE
+================================================================================
+Ultimo Aggiornamento : 22 Novembre 2026
+Stato                : Identificato da Numero di Serie (C07GD5YKDJD0 / DJD0)
+Destinazione d'Uso   : Server Headless Privato per Laura, Vilius, Jonas, Sofia
+Architettura         : Isolamento Totale (Zero bridging CRONOS / MINERVA / URANO)
+Cartella Progetto    : C:\Users\dario\OneDrive\Documenti\ANTIGRAVITY\ALBIONE
+================================================================================
+
+1. SPECIFICHE CHASSIS E PIATTAFORMA
+--------------------------------------------------------------------------------
+Numero di Serie      : C07GD5YKDJD0 (Mac mini Mid 2011, Quanta China)
+Modello Commerciale  : Apple Mac mini (Mid 2011)
+Model Identifier     : Macmini5,1
+Model Number         : A1347 | Codice Ordine: MC815LL/A
+Alimentatore         : Integrato interno 85W (100-240V AC, 50-60Hz)
+Assorbimento Stimato : ~9W - 12W (Idle) | ~40W - 45W (Full Load)
+Fattore di Forma     : Desktop compatto in alluminio (19.7 x 19.7 x 3.6 cm)
+
+2. PROCESSORE E MEMORIA
+--------------------------------------------------------------------------------
+CPU                  : Intel Core i5-2415M (Sandy Bridge, 2C/4T @ 2.30 GHz, Turbo 2.90 GHz)
+Cache L3 / TDP       : 3 MB Smart Cache | 35W TDP
+Grafica              : Intel HD Graphics 3000 integrata
+Governor CPU         : ondemand (tarato per minime emissioni termiche a riposo)
+RAM Totale           : 8 GB DDR3 1333 MHz PC3-10600 (2x 4GB SO-DIMM Dual-Channel)
+Swap / Paginazione   : 4 GB su SSD Lexar (vm.swappiness = 10)
+Budget RAM Attivo    : ~1.0 - 1.3 GB occupati a pieno carico (Samba, Cockpit, Filebrowser)
+RAM Libera / Buffer  : ~6.7 - 7.0 GB a disposizione per caching del filesystem (I/O burst)
+
+3. STORAGE E PARTIZIONI
+--------------------------------------------------------------------------------
+Unita Primaria       : SSD Lexar 256 GB SATA (Capacita netta: ~238 GiB)
+Bus Controller       : SATA III 6.0 Gb/s nativo su scheda madre
+TRIM Support         : Abilitato via fstrim.timer
+Layout Partizioni:
+  - /dev/sda1        : 1.0 GB   [vfat]  /boot/efi (UEFI Bootloader)
+  - /dev/sda2        : 2.0 GB   [ext4]  /boot (Kernel e Initramfs)
+  - /dev/sda3        : 235.4 GB [LVM2]  Volume Group ubuntu-vg
+    * ubuntu-lv      : 100.0 GB [ext4]  / (Root OS minimal e Docker)
+    * Libero LVM     : ~135.4 GB per creazione volume /mnt/storage (dati utenti)
+
+4. PORTE I/O FISICHE
+--------------------------------------------------------------------------------
+Ethernet             : 1x Gigabit Ethernet 1000BASE-T (Broadcom BCM57765)
+USB                  : 4x USB 2.0 (480 Mbps)
+Thunderbolt          : 1x Thunderbolt 1 (10 Gbps)
+FireWire             : 1x FireWire 800 (800 Mbps)
+Video                : 1x HDMI 1.4, 1x Mini DisplayPort (Thunderbolt)
+SD Card              : 1x Slot SDXC
+
+5. GESTIONE TERMICA E VENTOLA
+--------------------------------------------------------------------------------
+Raffreddamento       : Singola ventola centrifuga interna con heatpipe in rame
+Demone di Controllo  : macfanctld (/etc/macfanctl.conf)
+Soglia Minima (Idle) : 2000 RPM (Silenzioso)
+Soglia Massima (Peak): 5500 RPM
+Range Temp. Target   : 48C - 55C (Idle) | < 70C (Full Load)
+
+6. RETE, PORTE E REGOLE DI ISOLAMENTO
+--------------------------------------------------------------------------------
+Architettura Rete    : Dual-Link ad Alta Disponibilita (Ethernet Primaria, Wi-Fi Standby)
+Ethernet (Primaria)  : enp2s0f0 | MAC: 3c:07:54:0e:d5:cb | IP: 192.168.1.252 (Metrica 100)
+Wi-Fi (Standby)      : wlp3s0   | MAC: 28:37:37:14:af:d3 | IP: 192.168.1.203 (Metrica 600)
+Driver Wi-Fi         : Broadcom STA (wl) via bcmwl-kernel-source (Kernel 6.8.0-151-generic)
+Rete Wi-Fi Associata : AirTies_Air4960_KY34 (5 GHz, AP A0:2D:13:48:B2:CC)
+Gateway Predefinito  : 192.168.1.254 (Subnet 255.255.255.0)
+Hostname             : albione (albione.local via Avahi mDNS)
+Configurazione       : Permanente in /etc/netplan/01-netplan.yaml (chmod 600)
+Collaudo Failover    : Superato con successo (test distacco cavo + reboot solo Wi-Fi in 35s)
+Blacklist Moduli     : b43, bcma, ssb, brcmsmac (in /etc/modprobe.d/blacklist-b43-conflict.conf)
+
+Porte di Servizio Aperte su LAN:
+  - TCP 22           : SSH (solo autenticazione a chiave Ed25519)
+  - TCP 445 / 139    : Samba SMB (Accesso per Laura, Vilius, Jonas, Sofia, Famiglia)
+  - TCP 9090         : Cockpit Web Console
+  - TCP 8080         : Filebrowser Web
+
+Policy di Isolamento:
+  - Nessuna chiave SSH personale o certificato condiviso con altri server
+  - Nessuna rotta diretta o traffico autorizzato verso CRONOS (100.69.124.19),
+    MINERVA (100.99.255.19), CERBERO o URANO.
+================================================================================

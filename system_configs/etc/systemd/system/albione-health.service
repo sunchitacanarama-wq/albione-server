@@ -1,0 +1,8 @@
+[Unit]
+Description=ALBIONE Zero-Token Local Healthcheck
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/albione_health.sh
+Nice=19

@@ -1,0 +1,47 @@
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: albione-filebrowser
+    restart: unless-stopped
+    group_add:
+      - "1001"
+    ports:
+      - "8080:80"
+    volumes:
+      - /mnt/home/users/laura:/srv/laura/Personale:rw
+      - /mnt/storage/shared:/srv/laura/Famiglia:rw
+      - /mnt/home/users/vilius:/srv/vilius/Personale:rw
+      - /mnt/storage/shared:/srv/vilius/Famiglia:rw
+      - /mnt/home/users/jonas:/srv/jonas/Personale:rw
+      - /mnt/storage/shared:/srv/jonas/Famiglia:rw
+      - /mnt/home/users/sofia:/srv/sofia/Personale:rw
+      - /mnt/storage/shared:/srv/sofia/Famiglia:rw
+      - /opt/albione-docker/filebrowser/filebrowser.db:/database/filebrowser.db
+      - /opt/albione-docker/filebrowser/settings.json:/.filebrowser.json
+    environment:
+      - PUID=1000
+      - PGID=1000
+    deploy:
+      resources:
+        limits:
+          memory: 350M
+          cpus: '1.0'
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: albione-homepage
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - /opt/albione-docker/homepage/config:/app/config
+      - /mnt/home:/mnt/home:ro
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - HOMEPAGE_ALLOWED_HOSTS=100.113.80.34:3000,192.168.1.202:3000,192.168.1.252:3000,albione:3000,localhost:3000
+    deploy:
+      resources:
+        limits:
+          memory: 250M
+          cpus: '0.8'

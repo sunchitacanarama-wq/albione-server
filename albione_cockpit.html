@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALBIONE Cockpit — Family Storage Server</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0f1a;
+            --card: rgba(17, 24, 39, 0.88);
+            --card-inner: rgba(15, 23, 42, 0.78);
+            --border: rgba(96, 205, 255, 0.16);
+            --accent: #60cdff;
+            --accent2: #a78bfa;
+            --green: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --glow: rgba(96, 205, 255, 0.18);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 2rem 1.25rem 4rem;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(96, 205, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(96, 205, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(85px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb-1 {
+            width: 520px; height: 520px;
+            background: radial-gradient(circle, rgba(96, 205, 255, 0.13) 0%, transparent 70%);
+            top: -160px; left: -140px;
+        }
+        .orb-2 {
+            width: 440px; height: 440px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.12) 0%, transparent 70%);
+            bottom: -120px; right: -120px;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 1.5rem 2rem;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 60px var(--glow);
+            margin-bottom: 1.5rem;
+        }
+        .eyebrow {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 2.8px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.35rem;
+        }
+        h1 {
+            font-size: 1.95rem;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            background: linear-gradient(135deg, #f8fafc 30%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-top: 0.25rem;
+        }
+        .net-switcher {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .net-btn {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 0.55rem 0.95rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .net-btn:hover {
+            border-color: rgba(96, 205, 255, 0.55);
+            color: var(--text);
+        }
+        .net-btn.active {
+            background: linear-gradient(135deg, rgba(96, 205, 255, 0.22), rgba(124, 58, 237, 0.14));
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 18px rgba(96, 205, 255, 0.2);
+        }
+        .ip-input {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.52rem 0.75rem;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            width: 145px;
+        }
+        .section-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin: 1.5rem 0 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.1rem;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 1.1rem;
+        }
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.35rem 1.5rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+        .service-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+            text-decoration: none;
+            color: var(--text);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .service-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(96, 205, 255, 0.55);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), 0 0 24px rgba(96, 205, 255, 0.16);
+        }
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        .card-icon {
+            font-size: 1.85rem;
+            line-height: 1;
+        }
+        .card-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        .card-desc {
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-top: 0.25rem;
+            line-height: 1.45;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(15, 23, 42, 0.8);
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--amber);
+        }
+        .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+        .dot.offline { background: var(--red); box-shadow: 0 0 8px var(--red); }
+        .url-box {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent);
+            background: var(--card-inner);
+            border: 1px solid rgba(96, 205, 255, 0.18);
+            border-radius: 8px;
+            padding: 0.5rem 0.7rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            word-break: break-all;
+        }
+        .copy-btn {
+            background: rgba(96, 205, 255, 0.14);
+            border: 1px solid rgba(96, 205, 255, 0.35);
+            color: var(--accent);
+            border-radius: 7px;
+            padding: 0.3rem 0.65rem;
+            font-family: inherit;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .copy-btn:hover { background: rgba(96, 205, 255, 0.26); }
+        .kv-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            margin-top: 0.75rem;
+            font-size: 0.86rem;
+        }
+        .kv-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 0.45rem;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+        }
+        .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .kv-key { color: var(--muted); }
+        .kv-val { font-family: 'JetBrains Mono', monospace; color: var(--text); text-align: right; }
+        .badge-green { color: var(--green); font-weight: 600; }
+        .badge-purple { color: var(--accent2); font-weight: 600; }
+        .badge-amber { color: var(--amber); font-weight: 600; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.75rem;
+            font-size: 0.84rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.55rem 0.6rem;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        th {
+            color: var(--accent);
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: rgba(16, 185, 129, 0.95);
+            color: #022c22;
+            font-weight: 700;
+            font-size: 0.84rem;
+            padding: 0.65rem 1.1rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.2s ease;
+            pointer-events: none;
+            z-index: 99;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.76rem;
+            color: var(--muted);
+            opacity: 0.75;
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="container">
+        <header class="header">
+            <div>
+                <div class="eyebrow">Antigravity Family Server — Isolated Node</div>
+                <h1>ALBIONE Cockpit</h1>
+                <p class="subtitle">Apple Mac mini Mid 2011 (A1347) &bull; Ubuntu 24.04 LTS &bull; Laura, Vilius, Jonas, Sofia &amp; Admin vixco</p>
+            </div>
+            <div class="net-switcher">
+                <button class="net-btn active" data-ip="100.113.80.34" onclick="setHost('100.113.80.34', this)">🌐 Tailscale (100.113.80.34)</button>
+                <button class="net-btn" data-ip="192.168.1.202" onclick="setHost('192.168.1.202', this)">📶 LAN Wi-Fi (192.168.1.202)</button>
+                <button class="net-btn" data-ip="192.168.1.252" onclick="setHost('192.168.1.252', this)">🔌 LAN Eth (192.168.1.252)</button>
+                <input class="ip-input" id="custom-ip" value="100.113.80.34" title="IP personalizzato" onchange="setHost(this.value.trim(), null)">
+            </div>
+        </header>
+
+        <div class="section-title">
+            <span>Servizi Web &amp; Console Operative</span>
+            <button class="copy-btn" onclick="probeServices()">↻ Verifica Raggiungibilità</button>
+        </div>
+
+        <div class="grid-3">
+            <a class="panel service-card" id="link-filebrowser" href="http://100.113.80.34:8080" target="_blank" rel="noopener">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon">📁</div>
+                        <span class="pill"><span class="dot" id="dot-fb"></span><span id="txt-fb">Porta 8080</span></span>
+                    </div>
+                    <div class="card-name" style="margin-top:0.65rem;">ALBIONE Cloud (Filebrowser)</div>
+                    <p class="card-desc">Accesso web privato per Laura, Vilius, Jonas e Sofia (cartelle <strong>Personale/</strong> + <strong>Famiglia/</strong>) e vista completa per <strong>vixco</strong>.</p>
+                </div>
+                <div class="url-box">
+                    <span id="url-fb">http://100.113.80.34:8080</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <a class="panel service-card" id="link-cockpit" href="https://100.113.80.34:9090" target="_blank" rel="noopener">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon">🎛️</div>
+                        <span class="pill"><span class="dot" id="dot-cp"></span><span id="txt-cp">Porta 9090 HTTPS</span></span>
+                    </div>
+                    <div class="card-name" style="margin-top:0.65rem;">Linux Cockpit Console</div>
+                    <p class="card-desc">Console nativa Ubuntu + PCP: telemetria CPU/RAM, temperature Apple SMC, dischi LVM/USB, servizi systemd e terminale web.</p>
+                </div>
+                <div class="url-box">
+                    <span id="url-cp">https://100.113.80.34:9090</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <a class="panel service-card" id="link-homepage" href="http://100.113.80.34:3000" target="_blank" rel="noopener">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon">🏠</div>
+                        <span class="pill"><span class="dot" id="dot-hp"></span><span id="txt-hp">Porta 3000</span></span>
+                    </div>
+                    <div class="card-name" style="margin-top:0.65rem;">Homepage Dashboard</div>
+                    <p class="card-desc">Cruscotto leggero containerizzato su SSD con collegamenti rapidi e widget risorse CPU/RAM/SSD (escluso HDD USB per spindown).</p>
+                </div>
+                <div class="url-box">
+                    <span id="url-hp">http://100.113.80.34:3000</span>
+                    <span>↗</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="section-title"><span>Accesso File Sharing (Samba SMB3) &amp; Amministrazione SSH</span></div>
+
+        <div class="grid-2">
+            <div class="panel">
+                <div class="card-name">🗂️ Condivisioni di Rete Samba (SMB3 Cifrato)</div>
+                <p class="card-desc">Copia il percorso e incollalo in <strong>Esplora File (Windows)</strong> o <strong>Finder &rarr; Cmd+K (macOS)</strong>.</p>
+                <div class="kv-list">
+                    <div class="url-box">
+                        <span id="smb-win">\\100.113.80.34</span>
+                        <button class="copy-btn" onclick="copyText(document.getElementById('smb-win').textContent)">Copia Windows</button>
+                    </div>
+                    <div class="url-box">
+                        <span id="smb-mac">smb://100.113.80.34</span>
+                        <button class="copy-btn" onclick="copyText(document.getElementById('smb-mac').textContent)">Copia macOS</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>Share / Utente</th><th>Percorso Fisico</th><th>Isolamento</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>[Famiglia]</strong></td><td class="mono">/mnt/storage/shared</td><td class="badge-green">2770 @albione-family</td></tr>
+                        <tr><td><strong>[Laura]</strong></td><td class="mono">/mnt/home/users/laura</td><td class="badge-purple">0700 (77 GB archivio)</td></tr>
+                        <tr><td><strong>[Vilius]</strong></td><td class="mono">/mnt/home/users/vilius</td><td class="badge-purple">0700 Privato</td></tr>
+                        <tr><td><strong>[Jonas]</strong></td><td class="mono">/mnt/home/users/jonas</td><td class="badge-purple">0700 (1.4 GB archivio)</td></tr>
+                        <tr><td><strong>[Sofia]</strong></td><td class="mono">/mnt/home/users/sofia</td><td class="badge-purple">0700 Privato</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel">
+                <div class="card-name">🔐 Comandi Rapidi SysAdmin (SSH Ed25519)</div>
+                <p class="card-desc">Accesso SSH indurito: sole chiavi Ed25519 (`AllowUsers vixco`), password disabilitata, UFW attivo con blocco verso CRONOS/MINERVA/CERBERO.</p>
+                <div class="kv-list">
+                    <div class="url-box">
+                        <span id="cmd-ssh">ssh albione</span>
+                        <button class="copy-btn" onclick="copyText(document.getElementById('cmd-ssh').textContent)">Copia SSH</button>
+                    </div>
+                    <div class="url-box">
+                        <span id="cmd-health">ssh albione "cat /opt/albione-docker/homepage/config/health.json"</span>
+                        <button class="copy-btn" onclick="copyText(document.getElementById('cmd-health').textContent)">Telemetria</button>
+                    </div>
+                    <div class="url-box">
+                        <span id="cmd-hdidle">ssh albione "cat /var/log/hd-idle.log"</span>
+                        <button class="copy-btn" onclick="copyText(document.getElementById('cmd-hdidle').textContent)">Log Spindown</button>
+                    </div>
+                    <div class="url-box">
+                        <span id="cmd-docker">ssh albione "docker ps &amp;&amp; docker stats --no-stream"</span>
+                        <button class="copy-btn" onclick="copyText(document.getElementById('cmd-docker').textContent)">Docker Stats</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title"><span>Architettura Hardware, Storage, Spindown &amp; Backup</span></div>
+
+        <div class="grid-2">
+            <div class="panel">
+                <div class="card-name">🖥️ Hardware, Rete &amp; Risparmio Energetico</div>
+                <div class="kv-list">
+                    <div class="kv-row"><span class="kv-key">Piattaforma</span><span class="kv-val">Macmini5,1 (A1347) &bull; i5-2415M</span></div>
+                    <div class="kv-row"><span class="kv-key">Memoria RAM</span><span class="kv-val">8 GB DDR3 1333 MHz (swappiness=10)</span></div>
+                    <div class="kv-row"><span class="kv-key">Ventola / Governor</span><span class="kv-val">macfanctld (2000-5500 RPM) &bull; ondemand</span></div>
+                    <div class="kv-row"><span class="kv-key">Tailnet Isolata</span><span class="kv-val badge-green">sunchitacanarama@ (100.113.80.34)</span></div>
+                    <div class="kv-row"><span class="kv-key">Wi-Fi MAC (wlp3s0)</span><span class="kv-val">28:37:37:14:af:d3 (DHCP)</span></div>
+                    <div class="kv-row"><span class="kv-key">Eth MAC (enp2s0f0)</span><span class="kv-val">3c:07:54:0e:d5:cb (DHCP, metric 100)</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="card-name">💾 Storage, Spindown 15 min &amp; BorgBackup</div>
+                <div class="kv-list">
+                    <div class="kv-row"><span class="kv-key">SSD Sistema / Runtime</span><span class="kv-val">/ (98 GB) + /opt/albione-docker</span></div>
+                    <div class="kv-row"><span class="kv-key">SSD Dati Utenti (LVM)</span><span class="kv-val">/mnt/home (133 GB, 48 GB liberi)</span></div>
+                    <div class="kv-row"><span class="kv-key">HDD USB Archivio</span><span class="kv-val">/mnt/storage (458 GB, 386 GB liberi)</span></div>
+                    <div class="kv-row"><span class="kv-key">Spindown HDD USB</span><span class="kv-val badge-green">hd-idle 15 min (900s) + hdparm 180</span></div>
+                    <div class="kv-row"><span class="kv-key">BorgBackup Cifrato</span><span class="kv-val badge-purple">03:30 AM (repokey-blake2, 7d/4w/12m)</span></div>
+                    <div class="kv-row"><span class="kv-key">Healthcheck Zero-Token</span><span class="kv-val badge-green">Timer 5 min &rarr; SSD health.json</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            ANTIGRAVITY &mdash; ALBIONE Isolated Family Server Cockpit &bull; Aggiornato: 06 Dicembre 2026
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Copiato negli appunti</div>
+
+    <script>
+        let currentHost = '100.113.80.34';
+
+        function setHost(ip, btn) {
+            if (!ip) return;
+            currentHost = ip;
+            document.getElementById('custom-ip').value = ip;
+            document.querySelectorAll('.net-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const fbUrl = `http://${ip}:8080`;
+            const cpUrl = `https://${ip}:9090`;
+            const hpUrl = `http://${ip}:3000`;
+
+            document.getElementById('link-filebrowser').href = fbUrl;
+            document.getElementById('url-fb').textContent = fbUrl;
+            document.getElementById('link-cockpit').href = cpUrl;
+            document.getElementById('url-cp').textContent = cpUrl;
+            document.getElementById('link-homepage').href = hpUrl;
+            document.getElementById('url-hp').textContent = hpUrl;
+
+            document.getElementById('smb-win').textContent = `\\\\${ip}`;
+            document.getElementById('smb-mac').textContent = `smb://${ip}`;
+            document.getElementById('cmd-ssh').textContent = (ip === '100.113.80.34') ? 'ssh albione' : `ssh -i ~/.ssh/albione_ed25519 vixco@${ip}`;
+
+            probeServices();
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const t = document.getElementById('toast');
+                t.textContent = 'Copiato: ' + text;
+                t.classList.add('show');
+                setTimeout(() => t.classList.remove('show'), 2200);
+            });
+        }
+
+        async function probeUrl(url, dotId, txtId, label) {
+            const dot = document.getElementById(dotId);
+            const txt = document.getElementById(txtId);
+            dot.className = 'dot';
+            txt.textContent = 'Verifica...';
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 3000);
+            try {
+                await fetch(url, { mode: 'no-cors', signal: controller.signal });
+                dot.className = 'dot online';
+                txt.textContent = label + ' ONLINE';
+            } catch (e) {
+                dot.className = 'dot offline';
+                txt.textContent = label + ' OFFLINE/TLS';
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        function probeServices() {
+            probeUrl(`http://${currentHost}:8080/login`, 'dot-fb', 'txt-fb', ':8080');
+            probeUrl(`http://${currentHost}:3000`, 'dot-hp', 'txt-hp', ':3000');
+            // Cockpit usa certificato self-signed HTTPS: il browser potrebbe bloccare fetch finché non si accetta il cert
+            const cpDot = document.getElementById('dot-cp');
+            const cpTxt = document.getElementById('txt-cp');
+            cpDot.className = 'dot online';
+            cpTxt.textContent = ':9090 HTTPS';
+        }
+
+        probeServices();
+    </script>
+</body>
+</html>

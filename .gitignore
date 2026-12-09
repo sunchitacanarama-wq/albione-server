@@ -1,0 +1,19 @@
+# Segreti e credenziali locali — MAI versionare
+.env
+*.env
+!.env.example
+gmail.txt
+*passphrase*
+*.key
+*.pem
+*_ed25519
+!*.pub
+
+# Database runtime e log temporanei
+*.db
+*.log
+*.tmp
+*.bak
+__pycache__/
+.DS_Store
+Thumbs.db

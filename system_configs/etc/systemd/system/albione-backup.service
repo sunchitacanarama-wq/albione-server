@@ -1,0 +1,11 @@
+[Unit]
+Description=ALBIONE Automated Encrypted BorgBackup
+RequiresMountsFor=/mnt/storage /mnt/home
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/albione_backup.sh
+Nice=19
+IOSchedulingClass=2
+IOSchedulingPriority=7

@@ -1,0 +1,18 @@
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp2s0f0:
+      dhcp4: true
+      dhcp4-overrides:
+        route-metric: 100
+      optional: true
+  wifis:
+    wlp3s0:
+      dhcp4: true
+      dhcp4-overrides:
+        route-metric: 600
+      optional: true
+      access-points:
+        "AirTies_Air4960_KY34":
+          password: "<WIFI_PASSWORD_REDACTED>"
