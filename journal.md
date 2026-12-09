@@ -124,6 +124,8 @@ Questo diario traccia in modo puntuale le decisioni architetturali, lo stato dei
   - **Cockpit HTML Dedicato & Centrale**: Creata la plancia [albione_cockpit.html](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/ALBIONE/albione_cockpit.html) e integrata la vista `🍎 ALBIONE` in [family_server_cockpit.html](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/FAMILY_SERVER/family_server_cockpit.html) (con backup preventivo Regola 6 `family_server_cockpit-last.html` + `BACKUP/family_server_cockpit-20261206-162433.html`).
   - **BorgBackup Dry-Run (8.6)**: Verificati 9 archivi giornalieri consecutivi (`2026-11-28` → `2026-12-06`); estrazione di collaudo superata con SHA-256 `MATCH=YES`.
   - **Rete DHCP (Opzione A)**: Confermato DHCP su Netplan e aggiornato alias `albione-wifi` in `~/.ssh/config` a `192.168.1.202`.
+- [x] **Redazione Documento Tecnico Master Amministratore (09/12/2026)**:
+  - Redatto [albione_spec.md](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/ALBIONE/albione_spec.md) e compilato il documento impaginato [albione_spec.pdf](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/ALBIONE/albione_spec.pdf) (ReportLab A4) contenente la rubrica completa di tutti gli indirizzi Tailscale/LAN, porte, hardware, dischi, spindown 15 min, utenti/ACL, 11 container Docker, BorgBackup/DR, monitoraggio Zero-Token, GitHub/SSH e cheat sheet comandi amministratore.
 - [x] **Espansione Completa Stack Docker (11 Container Attivi — 09/12/2026)**:
   - Aperte porte UFW LAN (`9443`, `3001`, `8384`, `22000`, `21027`, `8010`, `8082`).
   - Deployati e collaudati 5 nuovi servizi (9 nuovi container) in struttura modulare spindown-safe su `/opt/albione-docker/`:
