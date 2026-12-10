@@ -97,5 +97,27 @@ sudo /usr/local/bin/albione_health.sh
 tail -n 20 /var/log/albione_health.log
 
 # Ispezione JSON esportato per la dashboard:
-cat /mnt/storage/docker/homepage/config/health.json
+cat /opt/albione-docker/homepage/config/health.json
+```
+
+---
+
+## 6. Gestione Regolabile Spindown Dischi Meccanici Esterni (`albione-spindown`)
+
+Tutti i dischi meccanici esterni (`ROTA=1`, attualmente `/dev/sdb` Hitachi 500 GB e `/dev/sdc` WD 1 TB) vengono gestiti automaticamente da **`albione-spindown`** (`/usr/local/bin/albione_spindown.sh`), che sincronizza `/etc/albione_spindown.conf`, `hd-idle` e `/etc/hdparm.conf` escludendo sempre l'SSD di sistema (`sda`):
+
+```bash
+# Verificare timeout attivo, PID reale hd-idle, file aperti su /mnt/storage e ultimi eventi
+sudo albione-spindown status
+
+# Regolare il tempo di spegnimento in minuti (default: 15 | es. 10, 15, 20, 30, 60)
+sudo albione-spindown set 15
+sudo albione-spindown set 30
+
+# Disabilitare temporaneamente lo spindown (es. durante grandi copie/manutenzioni)
+sudo albione-spindown off
+
+# Forzare subito lo standby su tutti i dischi meccanici (o su un disco singolo)
+sudo albione-spindown now all
+sudo albione-spindown now sdb
 ```

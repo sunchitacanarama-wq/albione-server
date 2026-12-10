@@ -24,7 +24,7 @@ Con tutti gli **11 container Docker attivi** più OS, Samba, SSH, Tailscale e `h
 | **Portainer CE** | `albione-portainer` | `9443` (HTTPS) | `/opt/albione-docker/docker-compose.yml` | `portainer/` | — | `17 MiB` / `256M` |
 | **Uptime Kuma** | `albione-uptime-kuma` | `3001` | `/opt/albione-docker/docker-compose.yml` | `uptime-kuma/` | — | `104 MiB` / `300M` |
 | **Syncthing** | `albione-syncthing` | `8384`, `22000` | `/opt/albione-docker/docker-compose.yml` | `syncthing/config/` | `syncthing/` | `18 MiB` / `350M` |
-| **Paperless-ngx** | `albione-paperless-{web,db,redis}` | `8010` | `/opt/albione-docker/paperless/docker-compose.yml` | `paperless/{pgdata,redisdata}` | `paperless/{media,data,consume,export}` | `607 MiB` / `1.68G` |
+| **Paperless-ngx** | `albione-paperless-{web,db,redis}` | `8010` | `/opt/albione-docker/paperless/docker-compose.yml` | `paperless/{pgdata,redisdata,data}` | `paperless/{media,consume,export}` | `607 MiB` / `1.68G` |
 | **Nextcloud 34** | `albione-nextcloud-{app,db,redis}` | `8082` | `/opt/albione-docker/nextcloud/docker-compose.yml` | `nextcloud/{db,html}` | `nextcloud/data/` | `288 MiB` / `1.66G` |
 | **Linux Cockpit** *(nativo)* | `cockpit.socket` + PCP | `9090` (HTTPS) | Servizio systemd nativo | OS `/` | Telemetria dischi | `~15 MiB` |
 

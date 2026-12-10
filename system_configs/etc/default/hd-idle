@@ -1,5 +1,3 @@
-# ALBIONE Mechanical/External HDD Spin-Down Configuration
-# Tutti i dischi meccanici/esterni (sdb e futuri USB): spindown dopo 15 minuti (900s)
-# SSD interno di sistema (sda): ESCLUSO (-a sda -i 0)
+# Generato automaticamente da albione-spindown (15 minuti = 900s)
 START_HD_IDLE=true
 HD_IDLE_OPTS="-i 900 -a sda -i 0 -l /var/log/hd-idle.log"

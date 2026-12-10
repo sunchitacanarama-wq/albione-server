@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Documento** | `albione_spec.md` / `albione_spec.pdf` |
 | **Versione** | `1.0.0` (Stato Produzione — 100% Completato) |
-| **Data Consolidamento** | `09 Dicembre 2026` |
+| **Data Consolidamento** | `10 Dicembre 2026` |
 | **Nodo** | **ALBIONE** (`albione.tail168c64.ts.net`) |
 | **Utenti Target** | Laura, Vilius, Jonas, Sofia + SysAdmin `vixco` |
 | **Repository GitHub** | `sunchitacanarama-wq/albione-server` *(Privato)* |
@@ -85,23 +85,27 @@
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | `/dev/sda` (`ubuntu--lv`) | SSD Lexar NS100 256 GB (SATA III) | `98 GB` | `ext4` | **`/`** | OS Ubuntu 24.04 LTS, log, **runtime Docker `/opt/albione-docker/`** (84 GB liberi). |
 | `/dev/sda` (`storage_lv`) | SSD Lexar NS100 256 GB (LVM) | `133 GB` | `ALBIONE_STORAGE` (`c9733c8f-...`) | **`/mnt/home`** | Directory private utenti (`laura` 77 GB + `jonas` 1.4 GB archivi macOS, `vilius`, `sofia`, 48 GB liberi). |
-| `/dev/sdb1` | HDD Hitachi `HTS547550A9E384` (USB) | `458 GB` | `ALBIONE_DATA` (`13a0dabb-...`) | **`/mnt/storage`** | Archivio massa (`shared/`, `backups/`, `nextcloud/data/`, `paperless/`, `syncthing/`, 386 GB liberi). |
+| `/dev/sdb1` | HDD Hitachi `HTS547550A9E384` (USB) | `458 GB` | `ALBIONE_DATA` (`13a0dabb-...`) | **`/mnt/storage`** | Archivio massa (`shared/`, `backups/`, `nextcloud/data/`, `paperless/{media,consume,export}`, `syncthing/`, 386 GB liberi). |
+| `/dev/sdc` | HDD WD `WD10TMVW-11ZSMS5` (USB) | `931.5 GB` | Disco esterno meccanico | *(gestito da `hd-idle`)* | Incluso automaticamente nella routine di spindown a 15 min (`ROTA=1`). |
 
 * Opzioni fstab resilienti per `/mnt/home` e `/mnt/storage`: `defaults,noatime,nofail,x-systemd.device-timeout=5s 0 2`.
 * Ottimizzazione SSD: `fstrim.timer` abilitato.
 
-### 4.2 Routine Automatica di Spindown Dischi Meccanici Esterni (15 Minuti)
-Per ridurre usura, calore e consumi dell'HDD USB `/dev/sdb` (e di eventuali futuri dischi meccanici esterni collegati via USB):
-* **Disaccoppiamento I/O su SSD**: tutti i database (PostgreSQL, MariaDB, Redis, SQLite), le configurazioni Docker (`/opt/albione-docker/`) e la telemetria (`health.json`) risiedono su **SSD**; Paperless usa `PAPERLESS_CONSUMER_POLLING=0` (`inotify`).
-* **Demone `hd-idle`** (`/etc/default/hd-idle`, servizio `hd-idle.service` attivo):
+### 4.2 Gestione Regolabile Spindown Dischi Meccanici Esterni (Default 15 Minuti)
+Per ridurre usura, calore e consumi di **tutti i dischi meccanici esterni USB** (`sdb`, `sdc` e futuri dischi `ROTA=1`):
+* **Disaccoppiamento Totale I/O su SSD**: tutti i database (PostgreSQL, MariaDB, Redis, SQLite), i log/metadati di Paperless (`/opt/albione-docker/paperless/data`), le configurazioni Docker (`/opt/albione-docker/`) e la telemetria (`health.json`) risiedono su **SSD**; Paperless usa `PAPERLESS_CONSUMER_POLLING=0` (`inotify`). Verificato `lsof +f -- /mnt/storage` → **0 file aperti sull'HDD**.
+* **Utility di Gestione Regolabile (`albione-spindown`)**:
+  * Script: `/usr/local/bin/albione_spindown.sh` (symlink `/usr/local/bin/albione-spindown`).
+  * Configurazione master: `/etc/albione_spindown.conf` (`SPINDOWN_MINUTES=15`, `EXCLUDED_DISKS="sda"`, `LOG_FILE="/var/log/hd-idle.log"`).
+  * **Regolazione istantanea**: `sudo albione-spindown set <MINUTI>` aggiorna automaticamente `/etc/albione_spindown.conf`, `/etc/default/hd-idle` (`-i <MINUTI*60> -a sda -i 0`) e `/etc/hdparm.conf` (calcolo automatico codice ATA `-S` per tutti i dischi `ROTA=1` via `by-id`), riavvia `hd-idle.service` e verifica PID/cmdline.
+  * **Comandi disponibili**: `status`, `set <MINUTI>` (es. `15`, `20`, `30`, `60`), `off` (disabilita temporaneamente), `now [sdb|sdc|all]` (standby immediato).
+* **Configurazione Attiva**:
   ```conf
-  START_HD_IDLE=true
-  HD_IDLE_OPTS="-i 900 -a sda -i 0 -l /var/log/hd-idle.log"
+  # /etc/albione_spindown.conf
+  SPINDOWN_MINUTES=15
+  EXCLUDED_DISKS="sda"
+  # /etc/default/hd-idle -> HD_IDLE_OPTS="-i 900 -a sda -i 0 -l /var/log/hd-idle.log"
   ```
-  * `-i 900`: spegnimento automatico dopo **15 minuti (900s)** di inattività su tutti i dischi esterni meccanici.
-  * `-a sda -i 0`: SSD interno di sistema escluso.
-  * `-l /var/log/hd-idle.log`: registro eventi spin-down/spin-up su SSD.
-* **Complemento `/etc/hdparm.conf`**: `spindown_time = 180` (`180 × 5s = 900s`) applicato su `/dev/disk/by-id/usb-Hitachi_HTS547550A9E384_235678C218CA-0:0`.
 
 ---
 
@@ -132,7 +136,7 @@ Tutti i file Compose risiedono su SSD in **`/opt/albione-docker/`** in 3 stack m
    * `albione-uptime-kuma` (`:3001`, cap `300M`, uso `104 MiB`)
    * `albione-syncthing` (`:8384`, `:22000`, `:21027`, cap `350M`, uso `18 MiB`)
 2. **Paperless-ngx Stack** (`/opt/albione-docker/paperless/docker-compose.yml`):
-   * `albione-paperless-web` (`:8010`, cap `1200M`, uso `572 MiB`, 1 worker / 1 thread, OCR `ita+eng`)
+   * `albione-paperless-web` (`:8010`, cap `1200M`, uso `572 MiB`, 1 worker / 1 thread, OCR `ita+eng`, `data/` su SSD, `media`/`consume`/`export` su HDD)
    * `albione-paperless-db` (`postgres:16-alpine`, SSD `pgdata`, cap `350M`, uso `32 MiB`)
    * `albione-paperless-redis` (`redis:7-alpine`, SSD `redisdata`, cap `128M`, uso `3.5 MiB`)
 3. **Nextcloud Stack** (`/opt/albione-docker/nextcloud/docker-compose.yml`):
@@ -171,10 +175,12 @@ Tutti i file Compose risiedono su SSD in **`/opt/albione-docker/`** in 3 stack m
 ssh albione
 ssh albione-wifi
 
-# Telemetria istantanea & stato spindown HDD USB
+# Telemetria istantanea & gestione regolabile spindown HDD USB
 ssh albione "cat /opt/albione-docker/homepage/config/health.json"
-ssh albione "cat /var/log/hd-idle.log"
-ssh albione "ps aux | grep '[h]d-idle'"
+ssh albione "sudo albione-spindown status"
+ssh albione "sudo albione-spindown set 15"     # Regola timeout (es. 15, 20, 30, 60 min)
+ssh albione "sudo albione-spindown now all"    # Standby immediato dischi meccanici
+ssh albione "sudo albione-spindown off"        # Disabilita temporaneamente spindown
 
 # Gestione dei 3 stack Docker
 ssh albione "docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'"

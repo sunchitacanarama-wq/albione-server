@@ -503,8 +503,12 @@
                         <button class="copy-btn" onclick="copyText(document.getElementById('cmd-health').textContent)">Telemetria</button>
                     </div>
                     <div class="url-box">
-                        <span id="cmd-hdidle">ssh albione "cat /var/log/hd-idle.log"</span>
-                        <button class="copy-btn" onclick="copyText(document.getElementById('cmd-hdidle').textContent)">Log Spindown</button>
+                        <span id="cmd-hdidle">ssh albione "sudo albione-spindown status"</span>
+                        <button class="copy-btn" onclick="copyText(document.getElementById('cmd-hdidle').textContent)">Stato Spindown</button>
+                    </div>
+                    <div class="url-box">
+                        <span id="cmd-spindown-set">ssh albione "sudo albione-spindown set 15"</span>
+                        <button class="copy-btn" onclick="copyText(document.getElementById('cmd-spindown-set').textContent)">Regola Minuti</button>
                     </div>
                     <div class="url-box">
                         <span id="cmd-docker">ssh albione "docker ps &amp;&amp; docker stats --no-stream"</span>
