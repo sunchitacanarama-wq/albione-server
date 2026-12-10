@@ -339,6 +339,21 @@
         </div>
 
         <div class="grid-3">
+            <a class="panel service-card" id="link-control" href="http://100.113.80.34:8099" target="_blank" rel="noopener" style="border-color: rgba(167,139,250,0.45);">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon">⚡</div>
+                        <span class="pill"><span class="dot online" id="dot-ctrl"></span><span id="txt-ctrl">Porta 8099 Auth</span></span>
+                    </div>
+                    <div class="card-name" style="margin-top:0.65rem;">Gestione Attiva Docker &amp; Dischi</div>
+                    <p class="card-desc">Accendi, spegni o riavvia ogni stack con <strong>1 clic</strong> (Nextcloud, Paperless, Filebrowser, ecc.) e regola lo <strong>spindown HDD USB</strong>.</p>
+                </div>
+                <div class="url-box">
+                    <span id="url-ctrl">http://100.113.80.34:8099</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
             <a class="panel service-card" id="link-filebrowser" href="http://100.113.80.34:8080" target="_blank" rel="noopener">
                 <div>
                     <div class="card-top">
@@ -563,6 +578,7 @@
             document.querySelectorAll('.net-btn').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
 
+            const ctrlUrl = `http://${ip}:8099`;
             const fbUrl = `http://${ip}:8080`;
             const cpUrl = `https://${ip}:9090`;
             const hpUrl = `http://${ip}:3000`;
@@ -572,6 +588,8 @@
             const ptUrl = `https://${ip}:9443`;
             const ukUrl = `http://${ip}:3001`;
 
+            document.getElementById('link-control').href = ctrlUrl;
+            document.getElementById('url-ctrl').textContent = ctrlUrl;
             document.getElementById('link-filebrowser').href = fbUrl;
             document.getElementById('url-fb').textContent = fbUrl;
             document.getElementById('link-cockpit').href = cpUrl;

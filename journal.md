@@ -124,6 +124,11 @@ Questo diario traccia in modo puntuale le decisioni architetturali, lo stato dei
   - **Cockpit HTML Dedicato & Centrale**: Creata la plancia [albione_cockpit.html](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/ALBIONE/albione_cockpit.html) e integrata la vista `🍎 ALBIONE` in [family_server_cockpit.html](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/FAMILY_SERVER/family_server_cockpit.html) (con backup preventivo Regola 6 `family_server_cockpit-last.html` + `BACKUP/family_server_cockpit-20261206-162433.html`).
   - **BorgBackup Dry-Run (8.6)**: Verificati 9 archivi giornalieri consecutivi (`2026-11-28` → `2026-12-06`); estrazione di collaudo superata con SHA-256 `MATCH=YES`.
   - **Rete DHCP (Opzione A)**: Confermato DHCP su Netplan e aggiornato alias `albione-wifi` in `~/.ssh/config` a `192.168.1.202`.
+- [x] **Pannello Web Gestione Attiva Docker & Spindown (`albione-control.service`, porta `8099` — 10/12/2026)**:
+  - Deployato servizio systemd nativo Python (`/usr/local/bin/albione_control.py`, ~21 MB RAM, protetto HTTP Basic `vixco`, UFW LAN `8099/tcp` + `tailscale0`).
+  - Permette avvio/spegnimento/riavvio 1-clic per intero stack logico (`Nextcloud` 3 container, `Paperless-ngx` 3 container, `Filebrowser`, `Syncthing`, `Portainer`, `Uptime Kuma`, `Homepage`) + regolazione grafica Spindown HDD USB (`10/15/20/30/60 min / OFF / Standby Ora`).
+  - Attivati indicatori live di stato Docker (`RUNNING/HEALTHY`) su tutti i bottoni di **Homepage (`:3000`)** tramite socket `/var/run/docker.sock:ro` (`PGID=987`) e aggiunta card diretta a `:8099`.
+  - Collaudato End-to-End (`401` senza auth, `200` con `vixco`, `STOP` → `exited` e `START` → `running` su Syncthing).
 - [x] **Gestione Regolabile Spindown Dischi Meccanici (`albione-spindown`, default 15 min — 10/12/2026)**:
   - Intercettato via `lsof` il blocco spindown introdotto da `celerybeat` su `/mnt/storage/paperless/data`: migrato `paperless/data` su SSD (`/opt/albione-docker/paperless/data`), ripristinando **0 file aperti** su `/mnt/storage`.
   - Creata utility regolabile `/usr/local/bin/albione_spindown.sh` (symlink `albione-spindown`) + `/etc/albione_spindown.conf` (`SPINDOWN_MINUTES=15`, `EXCLUDED_DISKS="sda"`): gestisce dinamicamente `hd-idle` e `/etc/hdparm.conf` su tutti i dischi meccanici `ROTA=1` (rilevati `sdb` Hitachi 500 GB e `sdc` WD 1 TB).

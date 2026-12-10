@@ -1,0 +1,15 @@
+[Unit]
+Description=ALBIONE Active Docker & Spindown Web Control Panel (:8099)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/albione_control.env
+ExecStart=/usr/bin/python3 /usr/local/bin/albione_control.py
+Restart=always
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

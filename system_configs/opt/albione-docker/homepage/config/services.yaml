@@ -27,7 +27,13 @@
         server: albione-docker
         container: albione-syncthing
 
-- Amministrazione & Monitoraggio (Tailscale):
+- Amministrazione & Controllo (Tailscale):
+    - Gestione Attiva Docker & Dischi:
+        icon: docker.png
+        href: http://100.113.80.34:8099
+        description: Accendi/Spegni Stack con 1 clic + Spindown HDD
+        ping: 100.113.80.34
+
     - Linux Cockpit:
         icon: cockpit.png
         href: https://100.113.80.34:9090
@@ -37,7 +43,7 @@
     - Portainer CE:
         icon: portainer.png
         href: https://100.113.80.34:9443
-        description: Gestione grafica Container e Stack Docker
+        description: Gestione avanzata Container e Stack Docker
         server: albione-docker
         container: albione-portainer
 
@@ -49,6 +55,9 @@
         container: albione-uptime-kuma
 
 - Accesso Rapido LAN (192.168.1.202):
+    - Gestione Docker (LAN):
+        icon: docker.png
+        href: http://192.168.1.202:8099
     - Nextcloud (LAN):
         icon: nextcloud.png
         href: http://192.168.1.202:8082

@@ -52,7 +52,7 @@
   * **Isolamento Assoluto (`DENY OUT`)**: traffico in uscita bloccato verso `100.69.124.19` (CRONOS), `100.99.255.19` (MINERVA) e `100.92.243.84` (CERBERO).
   * **Ingressi autorizzati**:
     * `Anywhere on tailscale0` (VPN cifrata `sunchitacanarama@gmail.com` + Node Sharing URANO).
-    * Subnet LAN `192.168.1.0/24` solo sulle porte di servizio: `22/tcp`, `139/tcp`, `445/tcp`, `137:138/udp`, `3000/tcp`, `3001/tcp`, `8010/tcp`, `8080/tcp`, `8082/tcp`, `8384/tcp`, `9090/tcp`, `9443/tcp`, `22000/tcp+udp`, `21027/udp`.
+    * Subnet LAN `192.168.1.0/24` solo sulle porte di servizio: `22/tcp`, `139/tcp`, `445/tcp`, `137:138/udp`, `3000/tcp`, `3001/tcp`, `8010/tcp`, `8080/tcp`, `8082/tcp`, `8099/tcp`, `8384/tcp`, `9090/tcp`, `9443/tcp`, `22000/tcp+udp`, `21027/udp`.
 
 ---
 
@@ -60,6 +60,7 @@
 
 | Servizio | Porta | URL Tailscale (Fisso) | URL LAN Wi-Fi | Tipo / Container | Scopo & Note Accesso |
 | :--- | :---: | :--- | :--- | :--- | :--- |
+| **ALBIONE Control** | `8099` | `http://100.113.80.34:8099` | `http://192.168.1.202:8099` | Nativo (`albione-control.service`) | **Gestione attiva 1-clic Start/Stop/Restart** per ogni stack Docker + regolazione web Spindown HDD (`sdb`/`sdc`). Protetto HTTP Basic (`vixco`). |
 | **Nextcloud 34** | `8082` | `http://100.113.80.34:8082` | `http://192.168.1.202:8082` | Docker (`albione-nextcloud-*`) | Cloud completo, app mobile foto/file, calendari. Utenti: `vixco` (admin), `laura`, `vilius`, `jonas`, `sofia`. |
 | **Paperless-ngx** | `8010` | `http://100.113.80.34:8010` | `http://192.168.1.202:8010` | Docker (`albione-paperless-*`) | Archivio documenti PDF + OCR `ita+eng`. Admin: `vixco`. Cartella ingest: `/mnt/storage/paperless/consume`. |
 | **Filebrowser** | `8080` | `http://100.113.80.34:8080` | `http://192.168.1.202:8080` | Docker (`albione-filebrowser`) | *"ALBIONE Cloud"* (lingua IT). 5 profili: `vixco` (admin `/`), `laura`/`vilius`/`jonas`/`sofia` (`Personale/` + `Famiglia/`). |
