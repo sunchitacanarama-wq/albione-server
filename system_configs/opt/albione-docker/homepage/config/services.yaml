@@ -3,48 +3,69 @@
         icon: nextcloud.png
         href: http://100.113.80.34:8082
         description: Cloud completo, Foto, Calendari e App Mobile
+        server: albione-docker
+        container: albione-nextcloud-app
 
     - Filebrowser (ALBIONE Cloud):
         icon: filebrowser.png
         href: http://100.113.80.34:8080
         description: Accesso Web rapido (Personale + Famiglia)
+        server: albione-docker
+        container: albione-filebrowser
 
     - Paperless-ngx:
         icon: paperless-ngx.png
         href: http://100.113.80.34:8010
         description: Archivio Documenti PDF & OCR (ita+eng)
+        server: albione-docker
+        container: albione-paperless-web
 
     - Syncthing:
         icon: syncthing.png
         href: http://100.113.80.34:8384
         description: Sincronizzazione automatica PC e Smartphone
+        server: albione-docker
+        container: albione-syncthing
 
 - Amministrazione & Monitoraggio (Tailscale):
     - Linux Cockpit:
         icon: cockpit.png
         href: https://100.113.80.34:9090
         description: Telemetria Hardware Apple SMC, Dischi & Terminale
+        ping: 100.113.80.34
 
     - Portainer CE:
         icon: portainer.png
         href: https://100.113.80.34:9443
         description: Gestione grafica Container e Stack Docker
+        server: albione-docker
+        container: albione-portainer
 
     - Uptime Kuma:
         icon: uptime-kuma.png
         href: http://100.113.80.34:3001
         description: Monitoraggio Uptime e Notifiche Servizi
+        server: albione-docker
+        container: albione-uptime-kuma
 
 - Accesso Rapido LAN (192.168.1.202):
     - Nextcloud (LAN):
         icon: nextcloud.png
         href: http://192.168.1.202:8082
+        server: albione-docker
+        container: albione-nextcloud-app
     - Filebrowser (LAN):
         icon: filebrowser.png
         href: http://192.168.1.202:8080
+        server: albione-docker
+        container: albione-filebrowser
     - Paperless-ngx (LAN):
         icon: paperless-ngx.png
         href: http://192.168.1.202:8010
+        server: albione-docker
+        container: albione-paperless-web
     - Portainer (LAN):
         icon: portainer.png
         href: https://192.168.1.202:9443
+        server: albione-docker
+        container: albione-portainer
