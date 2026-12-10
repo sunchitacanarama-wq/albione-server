@@ -1,6 +1,6 @@
 # Diario di Bordo - Progetto ALBIONE (journal.md)
 
-*Ultimo aggiornamento: 22 Novembre 2026*
+*Ultimo aggiornamento: 10 Dicembre 2026*
 
 Questo diario traccia in modo puntuale le decisioni architetturali, lo stato dei componenti, le checklist operative e gli avanzamenti per il server autonomo **ALBIONE** (Mac Mini A1347 per Laura, Vilius, Jonas e Sofia).
 
@@ -124,6 +124,11 @@ Questo diario traccia in modo puntuale le decisioni architetturali, lo stato dei
   - **Cockpit HTML Dedicato & Centrale**: Creata la plancia [albione_cockpit.html](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/ALBIONE/albione_cockpit.html) e integrata la vista `🍎 ALBIONE` in [family_server_cockpit.html](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/FAMILY_SERVER/family_server_cockpit.html) (con backup preventivo Regola 6 `family_server_cockpit-last.html` + `BACKUP/family_server_cockpit-20261206-162433.html`).
   - **BorgBackup Dry-Run (8.6)**: Verificati 9 archivi giornalieri consecutivi (`2026-11-28` → `2026-12-06`); estrazione di collaudo superata con SHA-256 `MATCH=YES`.
   - **Rete DHCP (Opzione A)**: Confermato DHCP su Netplan e aggiornato alias `albione-wifi` in `~/.ssh/config` a `192.168.1.202`.
+- [x] **Provisioning Completo & Verifica Live 5×5 Utenti Famiglia (10/12/2026)**:
+  - Creati i 4 account famiglia (`laura`, `vilius`, `jonas`, `sofia`) su **Paperless-ngx (`:8010`)** nel gruppo Django `albione-family` (44 permessi documentali/tag/corrispondenti/note, non-staff).
+  - Impostata quota **100 GB** per ciascun familiare su **Nextcloud 34 (`:8082`)** nel gruppo `albione-family`.
+  - Eseguito test live di autenticazione su tutta la matrice **5 utenti × 5 servizi** (`Ubuntu`, `Samba SMB3`, `Filebrowser :8080`, `Nextcloud :8082`, `Paperless-ngx :8010`): esito **25/25 OK**. Servizi infrastrutturali (`SSH`, `Cockpit`, `ALBIONE Control :8099`, `Portainer`, `Uptime Kuma`, `Syncthing`) mantenuti riservati al solo `vixco`.
+  - Aggiornati [users_and_shares.md](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/ALBIONE/users_and_shares.md) (v2.0.0) e [albione_spec.md](file:///c:/Users/dario/OneDrive/Documenti/ANTIGRAVITY/ALBIONE/albione_spec.md).
 - [x] **Pannello Web Gestione Attiva Docker & Spindown (`albione-control.service`, porta `8099` — 10/12/2026)**:
   - Deployato servizio systemd nativo Python (`/usr/local/bin/albione_control.py`, ~21 MB RAM, protetto HTTP Basic `vixco`, UFW LAN `8099/tcp` + `tailscale0`).
   - Permette avvio/spegnimento/riavvio 1-clic per intero stack logico (`Nextcloud` 3 container, `Paperless-ngx` 3 container, `Filebrowser`, `Syncthing`, `Portainer`, `Uptime Kuma`, `Homepage`) + regolazione grafica Spindown HDD USB (`10/15/20/30/60 min / OFF / Standby Ora`).
@@ -160,9 +165,8 @@ Questo diario traccia in modo puntuale le decisioni architetturali, lo stato dei
 | **Step 2** | Ottimizzazione Termica (`macfanctld`), CPU Governor & Blacklist Moduli | **Completato (22/11/2026)**: `macfanctld` attivo (2000-5500 RPM), CPU governor `ondemand`, swappiness 10, blacklist moduli superflui |
 | **Step 3** | Storage, Partizionamento SSD Lexar 256GB & Fstab (`/mnt/storage`) | **Completato (22/11/2026)**: Creato LV `storage_lv` (135.4 GB), formattato ext4 `ALBIONE_STORAGE`, mount fstab su `/mnt/storage`, abilitato `fstrim.timer` |
 | **Step 4** | Utenti (Laura, Vilius, Jonas, Sofia, `vixco` admin) e Permessi `700` / `2770` | **Completato (22/11/2026)**: Creati utenti, gruppo `albione-family`, cartelle private 700 e cartella condivisa 2770 collaudata |
-| **Step 5** | Hardening Sicurezza di Rete, SSH Ed25519 & Firewall UFW | In attesa |
-| **Step 5** | Hardening Sicurezza di Rete, SSH Ed25519 & Firewall UFW | In attesa |
-| **Step 6** | Configurazione Samba SMB Multi-Utente con quote e isolamento | In attesa |
-| **Step 7** | Deploy Docker (Cockpit, Filebrowser, Homepage) tarati per 8 GB RAM | In attesa |
-| **Step 8** | Configurazione BorgBackup indipendente e cifrato | In attesa |
-| **Step 9** | Script locali di monitoraggio continuo "Zero-Token" | In attesa |
+| **Step 5** | Hardening Sicurezza di Rete, SSH Ed25519 & Firewall UFW | **Completato (28/11/2026)**: SSH sole chiavi Ed25519 (`AllowUsers vixco`), UFW attivo con `DENY OUT` verso CRONOS/MINERVA/CERBERO, Tailscale isolato `100.113.80.34` |
+| **Step 6** | Configurazione Samba SMB Multi-Utente con quote e isolamento | **Completato (28/11/2026)**: SMB3 cifrato, `[Famiglia]` + 4 share private `0700`, isolamento cross-user verificato |
+| **Step 7** | Deploy Docker (11 container + Cockpit + ALBIONE Control) | **Completato (09–10/12/2026)**: Stack modulare su SSD `/opt/albione-docker/`, 5×5 utenti attivi e collaudati (25/25 OK), gestione 1-clic `:8099` |
+| **Step 8** | Configurazione BorgBackup indipendente e cifrato | **Completato (28/11–06/12/2026)**: Borg `1.2.8` (`repokey-blake2`) alle 03:30 AM, 9 archivi + dry-run SHA-256 `MATCH=YES` |
+| **Step 9** | Script locali di monitoraggio continuo "Zero-Token" & Spindown | **Completato (28/11–10/12/2026)**: `albione_health.sh` ogni 5 min + `albione-spindown` regolabile 15 min (`sdb` + `sdc`) |

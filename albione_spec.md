@@ -61,8 +61,8 @@
 | Servizio | Porta | URL Tailscale (Fisso) | URL LAN Wi-Fi | Tipo / Container | Scopo & Note Accesso |
 | :--- | :---: | :--- | :--- | :--- | :--- |
 | **ALBIONE Control** | `8099` | `http://100.113.80.34:8099` | `http://192.168.1.202:8099` | Nativo (`albione-control.service`) | **Gestione attiva 1-clic Start/Stop/Restart** per ogni stack Docker + regolazione web Spindown HDD (`sdb`/`sdc`). Protetto HTTP Basic (`vixco`). |
-| **Nextcloud 34** | `8082` | `http://100.113.80.34:8082` | `http://192.168.1.202:8082` | Docker (`albione-nextcloud-*`) | Cloud completo, app mobile foto/file, calendari. Utenti: `vixco` (admin), `laura`, `vilius`, `jonas`, `sofia`. |
-| **Paperless-ngx** | `8010` | `http://100.113.80.34:8010` | `http://192.168.1.202:8010` | Docker (`albione-paperless-*`) | Archivio documenti PDF + OCR `ita+eng`. Admin: `vixco`. Cartella ingest: `/mnt/storage/paperless/consume`. |
+| **Nextcloud 34** | `8082` | `http://100.113.80.34:8082` | `http://192.168.1.202:8082` | Docker (`albione-nextcloud-*`) | Cloud completo, app mobile foto/file, calendari. Utenti: `vixco` (admin), `laura`, `vilius`, `jonas`, `sofia` (gruppo `albione-family`, quota `100 GB`). |
+| **Paperless-ngx** | `8010` | `http://100.113.80.34:8010` | `http://192.168.1.202:8010` | Docker (`albione-paperless-*`) | Archivio documenti PDF + OCR `ita+eng`. Utenti: `vixco` (admin) + `laura`, `vilius`, `jonas`, `sofia` (gruppo `albione-family`, 44 permessi doc). Ingest: `/mnt/storage/paperless/consume`. |
 | **Filebrowser** | `8080` | `http://100.113.80.34:8080` | `http://192.168.1.202:8080` | Docker (`albione-filebrowser`) | *"ALBIONE Cloud"* (lingua IT). 5 profili: `vixco` (admin `/`), `laura`/`vilius`/`jonas`/`sofia` (`Personale/` + `Famiglia/`). |
 | **Syncthing** | `8384` | `http://100.113.80.34:8384` | `http://192.168.1.202:8384` | Docker (`albione-syncthing`) | Sync P2P dispositivi su `/mnt/storage/syncthing` (porte dati `22000` TCP/UDP, discovery `21027` UDP). |
 | **Portainer CE** | `9443` | `https://100.113.80.34:9443` | `https://192.168.1.202:9443` | Docker (`albione-portainer`) | Gestione grafica di tutti gli 11 container, stack Compose, log live e immagini. |
@@ -114,11 +114,11 @@ Per ridurre usura, calore e consumi di **tutti i dischi meccanici esterni USB** 
 
 | Utente | UID / GID | Gruppi | Directory Privata (SSD) | Permessi Linux + ACL | Accessi Attivi |
 | :--- | :---: | :--- | :--- | :--- | :--- |
-| **`vixco`** | `1000 / 1000` | `sudo`, `docker`, `albione-family` | `/home/vixco` | Admin + ACL `u:vixco:rwX` | SSH (Ed25519), Cockpit, Samba, Filebrowser (`/`), Nextcloud (Admin), Paperless (Admin) |
-| **`laura`** | `1001 / 1002` | `albione-family` (`1001`) | `/mnt/home/users/laura` | `0700` + ACL `u:vixco:rwX` | Samba `[Laura]` + `[Famiglia]`, Filebrowser (`/laura`), Nextcloud |
-| **`vilius`** | `1002 / 1003` | `albione-family` (`1001`) | `/mnt/home/users/vilius` | `0700` + ACL `u:vixco:rwX` | Samba `[Vilius]` + `[Famiglia]`, Filebrowser (`/vilius`), Nextcloud |
-| **`jonas`** | `1003 / 1004` | `albione-family` (`1001`) | `/mnt/home/users/jonas` | `0700` + ACL `u:vixco:rwX` | Samba `[Jonas]` + `[Famiglia]`, Filebrowser (`/jonas`), Nextcloud |
-| **`sofia`** | `1004 / 1005` | `albione-family` (`1001`) | `/mnt/home/users/sofia` | `0700` + ACL `u:vixco:rwX` | Samba `[Sofia]` + `[Famiglia]`, Filebrowser (`/sofia`), Nextcloud |
+| **`vixco`** | `1000 / 1000` | `sudo`, `docker`, `albione-family` | `/home/vixco` | Admin + ACL `u:vixco:rwX` | SSH (Ed25519), Cockpit, Control (`:8099`), Portainer, Kuma, Syncthing, Samba, Filebrowser (`/`), Nextcloud (Admin), Paperless (Admin) |
+| **`laura`** | `1001 / 1002` | `albione-family` (`1001`) | `/mnt/home/users/laura` | `0700` + ACL `u:vixco:rwX` | Samba `[Laura]` + `[Famiglia]`, Filebrowser (`/laura`), Nextcloud (`100 GB`), Paperless (`albione-family`) |
+| **`vilius`** | `1002 / 1003` | `albione-family` (`1001`) | `/mnt/home/users/vilius` | `0700` + ACL `u:vixco:rwX` | Samba `[Vilius]` + `[Famiglia]`, Filebrowser (`/vilius`), Nextcloud (`100 GB`), Paperless (`albione-family`) |
+| **`jonas`** | `1003 / 1004` | `albione-family` (`1001`) | `/mnt/home/users/jonas` | `0700` + ACL `u:vixco:rwX` | Samba `[Jonas]` + `[Famiglia]`, Filebrowser (`/jonas`), Nextcloud (`100 GB`), Paperless (`albione-family`) |
+| **`sofia`** | `1004 / 1005` | `albione-family` (`1001`) | `/mnt/home/users/sofia` | `0700` + ACL `u:vixco:rwX` | Samba `[Sofia]` + `[Famiglia]`, Filebrowser (`/sofia`), Nextcloud (`100 GB`), Paperless (`albione-family`) |
 
 * **Cartella Condivisa Famiglia**: `/mnt/storage/shared` (`root:albione-family`, permessi `2770` SGID — ereditarietà automatica di gruppo).
 * **Isolamento Verificato**: ogni tentativo cross-user su Linux (`su - laura -c 'ls /mnt/home/users/sofia'`) o Samba (`smbclient //localhost/Sofia -U laura`) viene respinto (`Permission denied` / `NT_STATUS_ACCESS_DENIED`).
@@ -190,9 +190,11 @@ cd /opt/albione-docker && docker compose up -d
 cd /opt/albione-docker/paperless && docker compose up -d
 cd /opt/albione-docker/nextcloud && docker compose up -d
 
-# Gestione utenti Nextcloud & Filebrowser
+# Gestione utenti Nextcloud & Paperless-ngx
 docker exec -u www-data albione-nextcloud-app php occ user:list
 docker exec -u www-data albione-nextcloud-app php occ user:resetpassword <utente>
+docker exec -u www-data albione-nextcloud-app php occ user:setting <utente> files quota "100 GB"
+docker exec -it albione-paperless-web python3 manage.py changepassword <utente>
 
 # Verifica archivi BorgBackup & ripristino file di emergenza
 sudo bash -c "export BORG_PASSPHRASE=\$(cat /etc/albione_borg_passphrase); \
